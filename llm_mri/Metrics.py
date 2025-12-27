@@ -8,15 +8,20 @@ class Metrics:
         self.Graph = Graph
         self.label = label
         self.model_name = model_name
-        self.layers = Graph.graph['layers']
-
+        layers_set = set()
         """
         Labeling the nodes with their respective layers.
         This is necessary for the projection of the graph.
         """
         for n in self.Graph.nodes:
-            self.Graph.nodes[n]['layer'] = int(n.split('_')[0])
-        
+            current_layer = int(n.split('_')[0])
+            self.Graph.nodes[n]['layer'] = current_layer
+            layers_set.add(current_layer)
+
+        # TODO: understand why sometimes the layers attribute is ""
+        # TODO: Maybe remove the layers attribute and just use len(layers_set) when necessary
+        grapg_layers = Graph.graph.get('layers', None)
+        self.layers = grapg_layers if grapg_layers is not None and grapg_layers != "" else len(layers_set) 
         self.projection_even, self.projection_odd = self.project_graph()
 
     def project_graph(self):
